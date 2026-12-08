@@ -285,21 +285,30 @@ export function computeDependencyOverview(user: AuthUser) {
     ? enrichedTasks.filter((t) => relevantProjects.has(t.project))
     : enrichedTasks;
 
-  const projectNames = Array.from(new Set(scopedTasks.map((t) => t.project)));
-  const projectBreakdown: ProjectRiskRow[] = projectNames
-    .map((project) => {
-      const pTasks = scopedTasks.filter((t) => t.project === project);
-      const blockedCount = pTasks.filter((t) => t.isBlocked).length;
-      const overduePrereqCount = pTasks.filter(
-        (t) => t.status === 'overdue' && t.successorIds.length > 0
-      ).length;
-      const downstreamAffectedCount = pTasks.filter(
-        (t) => t.delayedByUpstreamIds.length > 0 && t.status !== 'completed'
-      ).length;
-      const connectedTasks = pTasks.filter(
-        (t) => t.predecessorIds.length > 0 || t.successorIds.length > 0
-      ).length;
-      const completedCount = pTasks.filter((t) => t.status === 'completed').length;
+  const tasksByProject = new Map<string, EnrichedDependencyTask[]>();
+  for (const t of scopedTasks) {
+    const bucket = tasksByProject.get(t.project);
+    if (bucket) {
+      bucket.push(t);
+    } else {
+      tasksByProject.set(t.project, [t]);
+    }
+  }
+
+  const projectBreakdown: ProjectRiskRow[] = Array.from(tasksByProject.entries())
+    .map(([project, pTasks]) => {
+      let blockedCount = 0;
+      let overduePrereqCount = 0;
+      let downstreamAffectedCount = 0;
+      let connectedTasks = 0;
+      let completedCount = 0;
+      for (const t of pTasks) {
+        if (t.isBlocked) blockedCount++;
+        if (t.status === 'overdue' && t.successorIds.length > 0) overduePrereqCount++;
+        if (t.delayedByUpstreamIds.length > 0 && t.status !== 'completed') downstreamAffectedCount++;
+        if (t.predecessorIds.length > 0 || t.successorIds.length > 0) connectedTasks++;
+        if (t.status === 'completed') completedCount++;
+      }
       const hasMultipleBlocked = blockedCount >= 2;
       const riskLevel: ProjectRiskRow['riskLevel'] =
         hasMultipleBlocked || overduePrereqCount >= 2

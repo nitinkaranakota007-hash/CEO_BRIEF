@@ -387,7 +387,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit shrink-0">
+        <div
+          role="tablist"
+          aria-label="Dependency tracker views"
+          className="flex items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit shrink-0"
+        >
           {(
             [
               ['graph', 'Dependency Graph'],
@@ -398,6 +402,8 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={viewMode === key}
               onClick={() => setViewMode(key)}
               className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === key
@@ -456,23 +462,36 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
       )}
 
       {error && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300"
+        >
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-red-300 hover:text-white">
-            <X className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            aria-label="Dismiss error message"
+            onClick={() => setError('')}
+            className="text-red-300 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {successMsg && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300"
+        >
           <span>{successMsg}</span>
           <button
             type="button"
+            aria-label="Dismiss success message"
             onClick={() => setSuccessMsg('')}
             className="text-emerald-300 hover:text-white"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -509,10 +528,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-4">
-              <label className="block text-xs text-[#949BA8] mb-1">
+              <label htmlFor="dep-predecessor" className="block text-xs text-[#949BA8] mb-1">
                 Predecessor Task (Must Complete First)
               </label>
               <select
+                id="dep-predecessor"
                 value={predecessorId}
                 onChange={(e) => setPredecessorId(e.target.value)}
                 className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -525,10 +545,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
               </select>
             </div>
             <div className="md:col-span-4">
-              <label className="block text-xs text-[#949BA8] mb-1">
+              <label htmlFor="dep-successor" className="block text-xs text-[#949BA8] mb-1">
                 Successor Task (Dependent / Blocked)
               </label>
               <select
+                id="dep-successor"
                 value={successorId}
                 onChange={(e) => setSuccessorId(e.target.value)}
                 className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -541,8 +562,9 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs text-[#949BA8] mb-1">Dependency Type</label>
+              <label htmlFor="dep-type" className="block text-xs text-[#949BA8] mb-1">Dependency Type</label>
               <input
+                id="dep-type"
                 type="text"
                 readOnly
                 value={dependencyType}
@@ -559,12 +581,14 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
               </button>
             </div>
             <div className="md:col-span-12">
+              <label htmlFor="dep-impact-note" className="sr-only">Dependency note</label>
               <input
+                id="dep-impact-note"
                 type="text"
                 value={impactNote}
                 onChange={(e) => setImpactNote(e.target.value)}
                 placeholder="Dependency note (e.g., Frontend build requires approved API contract)"
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] placeholder-[#606776]"
+                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] placeholder-[#848C9B]"
               />
             </div>
           </div>
@@ -577,7 +601,7 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            aria-label="Filter by project"
+            aria-label="Filter dependencies by project"
             className="rounded-md border border-[#2A3040] bg-[#181B24] px-3 py-1.5 text-xs text-[#E2E2EA]"
           >
             <option value="all">All Initiatives ({allTasks.length} tasks)</option>
@@ -592,7 +616,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
             })}
           </select>
 
-          <div className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1">
+          <div
+            role="tablist"
+            aria-label="Filter dependency nodes by status"
+            className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1"
+          >
             {(
               [
                 ['connected', 'Connected Graph'],
@@ -606,6 +634,8 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
               <button
                 key={k}
                 type="button"
+                role="tab"
+                aria-selected={stateFilter === k}
                 onClick={() => setStateFilter(k)}
                 className={`rounded px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   stateFilter === k
@@ -620,13 +650,14 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
         </div>
 
         <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[#949BA8]" />
+          <Search className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[#949BA8]" aria-hidden="true" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search dependency tasks by ID, title, or owner"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search task ID, title, or owner..."
-            className="w-full rounded-md border border-[#2A3040] bg-[#181B24] pl-8 pr-3 py-1.5 text-xs text-[#E2E2EA] placeholder-[#606776] focus:border-[#ADC6FF] focus:outline-none"
+            className="w-full rounded-md border border-[#2A3040] bg-[#181B24] pl-8 pr-3 py-1.5 text-xs text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
           />
         </div>
       </div>
@@ -665,7 +696,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
                 No tasks match the current project or state filter.
               </div>
             ) : (
-              <div className="overflow-auto rounded-md border border-[#2A3040] bg-[#111319]">
+              <div
+                role="region"
+                aria-label={`Interactive project dependency graph showing ${graphLayout.nodes.length} tasks and ${graphLayout.edges.length} Finish-to-Start edges`}
+                className="overflow-auto rounded-md border border-[#2A3040] bg-[#111319]"
+              >
                 <div
                   className="relative"
                   style={{ width: graphLayout.width, height: graphLayout.height }}
@@ -673,6 +708,7 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
                   <svg
                     width={graphLayout.width}
                     height={graphLayout.height}
+                    aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
                   >
                     <defs>
@@ -983,11 +1019,11 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-                  <th className="px-4 py-3 font-medium">ID & Meta</th>
-                  <th className="px-4 py-3 font-medium">Predecessor Task</th>
-                  <th className="px-4 py-3 font-medium">Successor Task</th>
-                  <th className="px-4 py-3 font-medium">Type & Rationale</th>
-                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3 font-medium">ID & Meta</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Predecessor Task</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Successor Task</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Type & Rationale</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#2A3040]/70">
@@ -1106,12 +1142,12 @@ export const ProjectDependencyTracker: React.FC<ProjectDependenciesProps> = ({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-                  <th className="px-4 py-3 font-medium">Project</th>
-                  <th className="px-4 py-3 font-medium text-right">Blocked Tasks</th>
-                  <th className="px-4 py-3 font-medium text-right">Overdue Prereqs</th>
-                  <th className="px-4 py-3 font-medium text-right">Downstream Exposed</th>
-                  <th className="px-4 py-3 font-medium text-right">Completed</th>
-                  <th className="px-4 py-3 font-medium">Risk Assessment</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Project</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Blocked Tasks</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Overdue Prereqs</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Downstream Exposed</th>
+                  <th scope="col" className="px-4 py-3 font-medium text-right">Completed</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Risk Assessment</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#2A3040]/60">

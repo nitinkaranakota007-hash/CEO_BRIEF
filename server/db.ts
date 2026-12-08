@@ -3,16 +3,21 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
-const DB_PATH = path.join(DATA_DIR, 'naiku.db');
+const DB_PATH = process.env.NAIKU_DB_PATH
+  ? path.resolve(process.env.NAIKU_DB_PATH)
+  : path.join(DATA_DIR, 'naiku.db');
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const dbDir = path.dirname(DB_PATH);
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
 }
 
 export const db = new DatabaseSync(DB_PATH);
 
 db.exec(`
   PRAGMA journal_mode = WAL;
+  PRAGMA synchronous = NORMAL;
+  PRAGMA busy_timeout = 5000;
   PRAGMA foreign_keys = ON;
 
   CREATE TABLE IF NOT EXISTS users (
@@ -159,6 +164,13 @@ db.exec(`
     created_at TEXT NOT NULL,
     FOREIGN KEY (scenario_id) REFERENCES simulation_scenarios(id) ON DELETE CASCADE
   );
+
+  CREATE INDEX IF NOT EXISTS idx_tasks_project_status ON tasks(project, status);
+  CREATE INDEX IF NOT EXISTS idx_tasks_owner ON tasks(owner);
+  CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs(created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_task_deps_blocker ON task_dependencies(blocker_task_id);
+  CREATE INDEX IF NOT EXISTS idx_task_deps_blocked ON task_dependencies(blocked_task_id);
+  CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
 `);
 
 function runPhase2Migrations(): void {

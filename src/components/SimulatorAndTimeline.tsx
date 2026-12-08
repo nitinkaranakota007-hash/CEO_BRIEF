@@ -30,11 +30,17 @@ export const OrganisationTimeline: React.FC = () => {
             Organisation Activity Timeline
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit">
+        <div
+          role="tablist"
+          aria-label="Filter timeline events by category"
+          className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit"
+        >
           {(['all', 'dependency', 'simulation', 'decision', 'task', 'employee', 'meeting', 'ai'] as const).map((t) => (
             <button
               key={t}
               type="button"
+              role="tab"
+              aria-selected={filterType === t}
               onClick={() => setFilterType(t)}
               className={`rounded px-2.5 py-1 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
                 filterType === t

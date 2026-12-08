@@ -258,6 +258,15 @@ export const SmartMeetingIntelligence: React.FC<SmartMeetingIntelligenceProps> =
 
           {/* File Dropzone */}
           <div
+            role="button"
+            tabIndex={0}
+            aria-label={selectedFile ? `Selected file ${selectedFile.name}. Press Enter to replace file.` : 'Drop document here or press Enter to browse files'}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -278,6 +287,7 @@ export const SmartMeetingIntelligence: React.FC<SmartMeetingIntelligenceProps> =
             <input
               ref={fileInputRef}
               type="file"
+              aria-label="Upload transcript or document file"
               accept=".txt,.md,.csv,.json,.pdf,.log,.tsv"
               onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
               className="hidden"
@@ -336,18 +346,24 @@ export const SmartMeetingIntelligence: React.FC<SmartMeetingIntelligenceProps> =
               onChange={(e) => setContent(e.target.value)}
               rows={10}
               placeholder="Paste meeting notes, board memos, or additional instructions for the uploaded document..."
-              className="w-full rounded-md border border-[#2A3040] bg-[#111319] p-3.5 text-sm text-[#E2E2EA] placeholder-[#606776] focus:border-[#ADC6FF] focus:outline-none leading-relaxed"
+              className="w-full rounded-md border border-[#2A3040] bg-[#111319] p-3.5 text-sm text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none leading-relaxed"
             />
           </div>
 
           {/* Focus Lens Segmented Selector */}
           <div>
-            <span className="block text-xs text-[#949BA8] mb-1.5">Analysis Focus Lens</span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <span id="focus-lens-label" className="block text-xs text-[#949BA8] mb-1.5">Analysis Focus Lens</span>
+            <div
+              role="radiogroup"
+              aria-labelledby="focus-lens-label"
+              className="grid grid-cols-2 gap-1.5"
+            >
               {FOCUS_LENSES.map((lens) => (
                 <button
                   key={lens}
                   type="button"
+                  role="radio"
+                  aria-checked={focusLens === lens}
                   onClick={() => setFocusLens(lens)}
                   className={`rounded-md px-3 py-2 text-left text-xs font-medium transition-colors truncate ${
                     focusLens === lens
@@ -362,7 +378,7 @@ export const SmartMeetingIntelligence: React.FC<SmartMeetingIntelligenceProps> =
           </div>
 
           {error && (
-            <div className="rounded-md border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
@@ -513,11 +529,11 @@ export const SmartMeetingIntelligence: React.FC<SmartMeetingIntelligenceProps> =
                     <table className="w-full text-left text-sm">
                       <thead>
                         <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-                          <th className="py-2 pr-3 font-medium">Priority</th>
-                          <th className="py-2 pr-3 font-medium">Task</th>
-                          <th className="py-2 pr-3 font-medium">Owner</th>
-                          <th className="py-2 pr-3 font-medium text-right">Due</th>
-                          {user && result.id && <th className="py-2 pl-3 font-medium text-right">Workspace</th>}
+                          <th scope="col" className="py-2 pr-3 font-medium">Priority</th>
+                          <th scope="col" className="py-2 pr-3 font-medium">Task</th>
+                          <th scope="col" className="py-2 pr-3 font-medium">Owner</th>
+                          <th scope="col" className="py-2 pr-3 font-medium text-right">Due</th>
+                          {user && result.id && <th scope="col" className="py-2 pl-3 font-medium text-right">Workspace</th>}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#2A3040]/60">

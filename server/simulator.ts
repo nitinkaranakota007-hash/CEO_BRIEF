@@ -226,7 +226,16 @@ export interface SimulationPreviewResult {
   normalizedParameters: SimulationInput;
 }
 
-export function runSimulationPreview(input: SimulationInput): SimulationPreviewResult {
+interface PreloadedWorkspace {
+  employees: EmployeeRow[];
+  tasks: TaskRow[];
+  deps: DepEdge[];
+}
+
+export function runSimulationPreview(
+  input: SimulationInput,
+  preloaded?: PreloadedWorkspace
+): SimulationPreviewResult {
   const scenarioType = input.scenarioType;
   const validTypes: ScenarioType[] = [
     'employee_unavailability',
@@ -239,13 +248,24 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
     throw new SimulatorError(`Unsupported scenario type "${scenarioType}".`, 400);
   }
 
-  const employees = getAllEmployees();
-  const tasks = getAllTasks();
-  const deps = getAllDeps();
+  const employees = preloaded?.employees || getAllEmployees();
+  const tasks = preloaded?.tasks || getAllTasks();
+  const deps = preloaded?.deps || getAllDeps();
 
   const empById = new Map(employees.map((e) => [e.id, e]));
   const empByName = new Map(employees.map((e) => [e.name, e]));
   const taskById = new Map(tasks.map((t) => [t.id, t]));
+  const depsByPredecessor = new Map<string, DepEdge[]>();
+  const depsBySuccessor = new Map<string, DepEdge[]>();
+  for (const dep of deps) {
+    const out = depsByPredecessor.get(dep.blocker_task_id);
+    if (out) out.push(dep);
+    else depsByPredecessor.set(dep.blocker_task_id, [dep]);
+
+    const inc = depsBySuccessor.get(dep.blocked_task_id);
+    if (inc) inc.push(dep);
+    else depsBySuccessor.set(dep.blocked_task_id, [dep]);
+  }
 
   // Build baseline employee metrics
   const baseHoursByOwner = new Map<string, number>();
@@ -363,7 +383,7 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
           : `Uncovered during ${absenceDays}-day absence (${reducedCap}h remaining capacity)`,
       });
 
-      const outgoingDeps = deps.filter((d) => d.blocker_task_id === t.id);
+      const outgoingDeps = depsByPredecessor.get(t.id) || [];
       for (const dep of outgoingDeps) {
         const succ = taskById.get(dep.blocked_task_id);
         if (succ) {
@@ -479,7 +499,7 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
       impactNote: `Ownership shift: ${prevOwner} -> ${targetEmp.name} (${newOwnerPct}% utilization)`,
     });
 
-    for (const dep of deps.filter((d) => d.blocker_task_id === task.id)) {
+    for (const dep of depsByPredecessor.get(task.id) || []) {
       const succ = taskById.get(dep.blocked_task_id);
       if (succ) {
         dependencyImpacts.push({
@@ -533,7 +553,7 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
     });
 
     // Check predecessor Finish-to-Start conflicts (task cannot finish before incomplete predecessor finishes)
-    for (const dep of deps.filter((d) => d.blocked_task_id === task.id)) {
+    for (const dep of depsBySuccessor.get(task.id) || []) {
       const pred = taskById.get(dep.blocker_task_id);
       if (pred && pred.status !== 'completed') {
         const predMs = parseDueDateMs(pred.due);
@@ -565,7 +585,7 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
 
     while (queue.length > 0) {
       const curr = queue.shift()!;
-      for (const dep of deps.filter((d) => d.blocker_task_id === curr.id)) {
+      for (const dep of depsByPredecessor.get(curr.id) || []) {
         const succ = simTaskMap.get(dep.blocked_task_id);
         if (!succ) continue;
         const succMs = parseDueDateMs(succ.due);
@@ -716,7 +736,7 @@ export function runSimulationPreview(input: SimulationInput): SimulationPreviewR
     const rankAfter = sortedAfter.findIndex((t) => t.id === task.id) + 1;
 
     const isDemoted = nextPriority > prevPriority;
-    const downstreamDeps = deps.filter((d) => d.blocker_task_id === task.id);
+    const downstreamDeps = depsByPredecessor.get(task.id) || [];
 
     affectedTaskMap.set(task.id, {
       id: task.id,
@@ -1013,34 +1033,69 @@ export function compareScenarios(scenarioIds: string[]) {
     throw new SimulatorError('Select at least 2 saved scenarios to compare.', 400);
   }
 
-  const saved = listSavedScenarios();
-  const byId = new Map(saved.map((s) => [s.id, s]));
+  const uniqueIds = Array.from(new Set(scenarioIds.map((id) => String(id).trim()).filter(Boolean)));
+  if (uniqueIds.length < 2) {
+    throw new SimulatorError('Select at least 2 distinct saved scenarios to compare.', 400);
+  }
 
-  const results = scenarioIds.map((id) => {
+  const placeholders = uniqueIds.map(() => '?').join(', ');
+  const rows = db
+    .prepare(
+      `SELECT s.*, p.params_json, p.target_project, sn.baseline_json, sn.proposed_json, sn.comparison_metrics_json
+       FROM simulation_scenarios s
+       LEFT JOIN simulation_parameters p ON p.scenario_id = s.id
+       LEFT JOIN simulation_snapshots sn ON sn.scenario_id = s.id
+       WHERE s.id IN (${placeholders})`
+    )
+    .all(...uniqueIds) as Array<{
+    id: string;
+    name: string;
+    scenario_type: ScenarioType;
+    description: string;
+    created_by: string;
+    status: string;
+    params_json: string | null;
+    baseline_json: string | null;
+    proposed_json: string | null;
+    comparison_metrics_json: string | null;
+  }>;
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const sharedWorkspace: PreloadedWorkspace = {
+    employees: getAllEmployees(),
+    tasks: getAllTasks(),
+    deps: getAllDeps(),
+  };
+
+  const results = uniqueIds.map((id) => {
     const item = byId.get(id);
     if (!item) {
       throw new SimulatorError(`Saved scenario "${id}" not found.`, 404);
     }
-    // Recompute against live DB if parameters exist so comparison reflects current reality, fallback to snapshot
+    const parsedParams = item.params_json ? (JSON.parse(item.params_json) as SimulationInput) : null;
+    const parsedBase = item.baseline_json ? JSON.parse(item.baseline_json) : null;
+    const parsedProp = item.proposed_json ? JSON.parse(item.proposed_json) : null;
+    const parsedSnap = item.comparison_metrics_json ? JSON.parse(item.comparison_metrics_json) : null;
+
     let livePreview: SimulationPreviewResult | null = null;
     try {
-      if (item.parameters) {
-        livePreview = runSimulationPreview(item.parameters as SimulationInput);
+      if (parsedParams) {
+        livePreview = runSimulationPreview(parsedParams, sharedWorkspace);
       }
     } catch {
       livePreview = null;
     }
 
-    const base = livePreview?.baseline || item.baseline;
-    const prop = livePreview?.proposed || item.proposed;
-    const deltas = livePreview?.deltas || item.snapshotMetrics?.deltas;
+    const base = livePreview?.baseline || parsedBase;
+    const prop = livePreview?.proposed || parsedProp;
+    const deltas = livePreview?.deltas || parsedSnap?.deltas;
 
     return {
       id: item.id,
       name: item.name,
-      scenarioType: item.scenarioType,
+      scenarioType: item.scenario_type,
       status: item.status,
-      createdBy: item.createdBy,
+      createdBy: item.created_by,
       summary: livePreview?.summary || item.description,
       baselineHours: base?.totalAssignedHours || 0,
       proposedHours: prop?.totalAssignedHours || 0,
@@ -1053,7 +1108,7 @@ export function compareScenarios(scenarioIds: string[]) {
       dependencyImpactCount: deltas?.dependencyImpactCount || 0,
       deadlineConflictsCount: deltas?.deadlineConflictsCount || 0,
       projectedSlipDays: deltas?.projectedSlipDays || 0,
-      warnings: livePreview?.warnings || item.snapshotMetrics?.warnings || [],
+      warnings: livePreview?.warnings || parsedSnap?.warnings || [],
     };
   });
 

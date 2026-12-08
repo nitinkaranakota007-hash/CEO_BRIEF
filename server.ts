@@ -45,9 +45,55 @@ import {
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
-const app = express();
+export const app = express();
+
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
 app.use(express.json({ limit: '4mb' }));
+
+function createRateLimiter(windowMs: number, maxRequests: number) {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: express.NextFunction) => {
+    if (process.env.NODE_ENV === 'test') {
+      next();
+      return;
+    }
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const current = buckets.get(key);
+    if (!current || current.resetAt <= now) {
+      if (buckets.size > 500) {
+        for (const [k, v] of buckets.entries()) {
+          if (v.resetAt <= now) buckets.delete(k);
+        }
+      }
+      buckets.set(key, { count: 1, resetAt: now + windowMs });
+      next();
+      return;
+    }
+    if (current.count >= maxRequests) {
+      res.status(429).json({ error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    current.count += 1;
+    next();
+  };
+}
+
+const authRateLimiter = createRateLimiter(60_000, 40);
+const aiRateLimiter = createRateLimiter(60_000, 30);
+
+app.use('/api/auth', authRateLimiter);
+app.use('/api/ai', aiRateLimiter);
+app.use('/api/public', aiRateLimiter);
+app.use('/api/meeting-intelligence/analyze', aiRateLimiter);
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -458,9 +504,30 @@ app.patch(
       approval_status?: string;
     };
 
-    const nextOwner = owner?.trim() || existing.owner;
-    const nextStatus = status?.trim() || existing.status;
-    const nextApprovalStatus = approval_status?.trim() || existing.approval_status;
+    const allowedTaskStatuses = new Set(['overdue', 'at-risk', 'on-track', 'completed']);
+    const allowedApprovalStatuses = new Set(['none', 'pending', 'approved', 'rejected']);
+
+    const trimmedOwner = typeof owner === 'string' ? owner.trim() : undefined;
+    if (trimmedOwner !== undefined && (trimmedOwner.length === 0 || trimmedOwner.length > 120)) {
+      res.status(400).json({ error: 'Owner must be between 1 and 120 characters.' });
+      return;
+    }
+
+    const trimmedStatus = typeof status === 'string' ? status.trim() : undefined;
+    if (trimmedStatus !== undefined && !allowedTaskStatuses.has(trimmedStatus)) {
+      res.status(400).json({ error: 'Invalid task status. Allowed: overdue, at-risk, on-track, completed.' });
+      return;
+    }
+
+    const trimmedApproval = typeof approval_status === 'string' ? approval_status.trim() : undefined;
+    if (trimmedApproval !== undefined && !allowedApprovalStatuses.has(trimmedApproval)) {
+      res.status(400).json({ error: 'Invalid approval_status. Allowed: none, pending, approved, rejected.' });
+      return;
+    }
+
+    const nextOwner = trimmedOwner || existing.owner;
+    const nextStatus = trimmedStatus || existing.status;
+    const nextApprovalStatus = trimmedApproval || existing.approval_status;
 
     db.prepare(`UPDATE tasks SET owner = ?, status = ?, approval_status = ? WHERE id = ?`).run(
       nextOwner,
@@ -518,6 +585,11 @@ app.patch(
       delegate_id?: string | null;
       reassignTasksToDelegate?: boolean;
     };
+
+    if (availability !== undefined && availability !== 'available' && availability !== 'out-of-office') {
+      res.status(400).json({ error: 'Availability must be available or out-of-office.' });
+      return;
+    }
 
     const nextAvailability = availability || existing.availability;
     const nextDelegateId = delegate_id === undefined ? existing.delegate_id : delegate_id;
@@ -1184,8 +1256,18 @@ app.post(
       password?: string;
     };
 
-    if (!email?.trim() || !name?.trim() || !password || password.length < 8) {
-      res.status(400).json({ error: 'Name, email, and an 8+ character password are required.' });
+    if (!email?.trim() || !name?.trim() || !password || password.length < 8 || password.length > 128) {
+      res.status(400).json({ error: 'Name, email, and an 8-128 character password are required.' });
+      return;
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Please provide a valid corporate email address.' });
+      return;
+    }
+    if (name.trim().length > 120 || (department && department.trim().length > 120)) {
+      res.status(400).json({ error: 'Name and department must be 120 characters or fewer.' });
       return;
     }
 
@@ -1194,7 +1276,6 @@ app.post(
       return;
     }
     const cleanRole: UserRole = role === 'CEO' ? 'CEO' : 'ADMIN';
-    const cleanEmail = email.trim().toLowerCase();
     const id = `USR-${Date.now().toString(36).slice(-5).toUpperCase()}`;
 
     try {
@@ -1239,7 +1320,7 @@ app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) 
   res.status(400).json({ error: err.message || 'Request failed.' });
 });
 
-async function startServer() {
+export async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -1259,4 +1340,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (process.env.NAIKU_SKIP_LISTEN !== '1') {
+  startServer();
+}

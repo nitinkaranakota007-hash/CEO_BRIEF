@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -79,6 +79,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
   // Apply confirmation modal state
   const [applyModalScenario, setApplyModalScenario] = useState<SavedSimulationScenario | null>(null);
   const [applying, setApplying] = useState(false);
+
+  const previewReqIdRef = useRef(0);
+  const initialPreviewDoneRef = useRef(false);
 
   const loadWorkspaceData = useCallback(async () => {
     setLoadingInit(true);
@@ -185,6 +188,7 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
     if (scenarioType === 'task_reassignment' && !proposedOwner) return;
     if (scenarioType === 'new_task' && (!newTaskTitle.trim() || !proposedOwner)) return;
 
+    const reqId = ++previewReqIdRef.current;
     setSimRunning(true);
     setError('');
     try {
@@ -192,19 +196,43 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
         method: 'POST',
         body: JSON.stringify(buildCurrentInput()),
       });
-      setPreview(res);
+      if (reqId === previewReqIdRef.current) {
+        setPreview(res);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Simulation preview failed.');
+      if (reqId === previewReqIdRef.current) {
+        setError(err instanceof Error ? err.message : 'Simulation preview failed.');
+      }
     } finally {
-      setSimRunning(false);
+      if (reqId === previewReqIdRef.current) {
+        setSimRunning(false);
+      }
     }
   }, [scenarioType, employeeId, taskId, proposedOwner, newTaskTitle, buildCurrentInput]);
 
   useEffect(() => {
-    if (!loadingInit) {
+    if (loadingInit) return;
+    if (!initialPreviewDoneRef.current) {
+      initialPreviewDoneRef.current = true;
       runPreview();
+      return;
     }
+    const timer = window.setTimeout(() => {
+      runPreview();
+    }, 200);
+    return () => window.clearTimeout(timer);
   }, [loadingInit, runPreview]);
+
+  useEffect(() => {
+    if (!applyModalScenario) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !applying) {
+        setApplyModalScenario(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [applyModalScenario, applying]);
 
   const handleSaveScenario = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -363,9 +391,15 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit shrink-0">
+        <div
+          role="tablist"
+          aria-label="Simulator workspace views"
+          className="flex items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit shrink-0"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={workspaceTab === 'simulate'}
             onClick={() => setWorkspaceTab('simulate')}
             className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               workspaceTab === 'simulate'
@@ -377,6 +411,8 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={workspaceTab === 'saved'}
             onClick={() => setWorkspaceTab('saved')}
             className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               workspaceTab === 'saved'
@@ -388,6 +424,8 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={workspaceTab === 'compare'}
             onClick={() => setWorkspaceTab('compare')}
             className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               workspaceTab === 'compare'
@@ -401,19 +439,36 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
       </div>
 
       {error && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-3 rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300"
+        >
           <span>{error}</span>
-          <button type="button" onClick={() => setError('')} className="text-red-300 hover:text-white">
-            <X className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            aria-label="Dismiss error message"
+            onClick={() => setError('')}
+            className="text-red-300 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {notice && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300"
+        >
           <span>{notice}</span>
-          <button type="button" onClick={() => setNotice('')} className="text-emerald-300 hover:text-white">
-            <X className="h-3.5 w-3.5" />
+          <button
+            type="button"
+            aria-label="Dismiss notice"
+            onClick={() => setNotice('')}
+            className="text-emerald-300 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -421,13 +476,19 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
       {workspaceTab === 'simulate' && (
         <>
           {/* 5 Scenario Type Selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Simulation scenario types"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
+          >
             {SCENARIO_TABS.map((tab) => {
               const active = scenarioType === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setScenarioType(tab.id)}
                   className={`rounded-lg border p-3 text-left transition-colors ${
                     active
@@ -466,8 +527,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 {scenarioType === 'employee_unavailability' && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Team Member</label>
+                      <label htmlFor="sim-employee" className="block text-xs text-[#949BA8] mb-1">Team Member</label>
                       <select
+                        id="sim-employee"
                         value={employeeId}
                         onChange={(e) => setEmployeeId(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -481,31 +543,34 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Absence Start</label>
+                        <label htmlFor="sim-absence-start" className="block text-xs text-[#949BA8] mb-1">Absence Start</label>
                         <input
+                          id="sim-absence-start"
                           type="text"
                           value={absenceStart}
                           onChange={(e) => setAbsenceStart(e.target.value)}
                           placeholder="Dec 08"
-                          className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono"
+                          className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono placeholder-[#848C9B]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Absence End</label>
+                        <label htmlFor="sim-absence-end" className="block text-xs text-[#949BA8] mb-1">Absence End</label>
                         <input
+                          id="sim-absence-end"
                           type="text"
                           value={absenceEnd}
                           onChange={(e) => setAbsenceEnd(e.target.value)}
                           placeholder="Dec 15"
-                          className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono"
+                          className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono placeholder-[#848C9B]"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">
+                      <label htmlFor="sim-delegate" className="block text-xs text-[#949BA8] mb-1">
                         Optional Coverage Delegate (Simulate Handoff)
                       </label>
                       <select
+                        id="sim-delegate"
                         value={proposedOwner}
                         onChange={(e) => setProposedOwner(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -526,8 +591,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 {scenarioType === 'task_reassignment' && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Task to Reassign</label>
+                      <label htmlFor="sim-reassign-task" className="block text-xs text-[#949BA8] mb-1">Task to Reassign</label>
                       <select
+                        id="sim-reassign-task"
                         value={taskId}
                         onChange={(e) => setTaskId(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -540,8 +606,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Proposed New Owner</label>
+                      <label htmlFor="sim-reassign-owner" className="block text-xs text-[#949BA8] mb-1">Proposed New Owner</label>
                       <select
+                        id="sim-reassign-owner"
                         value={proposedOwner}
                         onChange={(e) => setProposedOwner(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -561,8 +628,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 {scenarioType === 'deadline_change' && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Target Task</label>
+                      <label htmlFor="sim-deadline-task" className="block text-xs text-[#949BA8] mb-1">Target Task</label>
                       <select
+                        id="sim-deadline-task"
                         value={taskId}
                         onChange={(e) => setTaskId(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -575,15 +643,16 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">
+                      <label htmlFor="sim-proposed-due" className="block text-xs text-[#949BA8] mb-1">
                         Proposed Delivery Date (MMM DD or YYYY-MM-DD)
                       </label>
                       <input
+                        id="sim-proposed-due"
                         type="text"
                         value={proposedDue}
                         onChange={(e) => setProposedDue(e.target.value)}
                         placeholder="Dec 24"
-                        className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono"
+                        className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] font-mono placeholder-[#848C9B]"
                       />
                     </div>
                   </div>
@@ -592,8 +661,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 {scenarioType === 'new_task' && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">New Deliverable Title</label>
+                      <label htmlFor="sim-new-title" className="block text-xs text-[#949BA8] mb-1">New Deliverable Title</label>
                       <input
+                        id="sim-new-title"
                         type="text"
                         value={newTaskTitle}
                         onChange={(e) => setNewTaskTitle(e.target.value)}
@@ -602,8 +672,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Initiative</label>
+                        <label htmlFor="sim-new-project" className="block text-xs text-[#949BA8] mb-1">Initiative</label>
                         <select
+                          id="sim-new-project"
                           value={targetProject}
                           onChange={(e) => setTargetProject(e.target.value)}
                           className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -616,8 +687,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Estimated Hours</label>
+                        <label htmlFor="sim-new-hours" className="block text-xs text-[#949BA8] mb-1">Estimated Hours</label>
                         <input
+                          id="sim-new-hours"
                           type="number"
                           min={1}
                           max={160}
@@ -627,8 +699,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Priority Rank</label>
+                        <label htmlFor="sim-new-priority" className="block text-xs text-[#949BA8] mb-1">Priority Rank</label>
                         <input
+                          id="sim-new-priority"
                           type="number"
                           min={1}
                           max={999}
@@ -638,8 +711,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#949BA8] mb-1">Target Due Date</label>
+                        <label htmlFor="sim-new-due" className="block text-xs text-[#949BA8] mb-1">Target Due Date</label>
                         <input
+                          id="sim-new-due"
                           type="text"
                           value={newTaskDue}
                           onChange={(e) => setNewTaskDue(e.target.value)}
@@ -648,8 +722,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Assigned Owner</label>
+                      <label htmlFor="sim-new-owner" className="block text-xs text-[#949BA8] mb-1">Assigned Owner</label>
                       <select
+                        id="sim-new-owner"
                         value={proposedOwner}
                         onChange={(e) => setProposedOwner(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -667,8 +742,9 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 {scenarioType === 'priority_change' && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">Target Task</label>
+                      <label htmlFor="sim-priority-task" className="block text-xs text-[#949BA8] mb-1">Target Task</label>
                       <select
+                        id="sim-priority-task"
                         value={taskId}
                         onChange={(e) => setTaskId(e.target.value)}
                         className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -681,10 +757,11 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs text-[#949BA8] mb-1">
+                      <label htmlFor="sim-proposed-priority" className="block text-xs text-[#949BA8] mb-1">
                         Proposed Priority Rank (1 = Highest Urgency)
                       </label>
                       <input
+                        id="sim-proposed-priority"
                         type="number"
                         min={1}
                         max={999}
@@ -705,12 +782,16 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
                 <h3 className="text-sm font-semibold text-[#E2E2EA]">
                   Persist or Apply Scenario
                 </h3>
+                <label htmlFor="sim-scenario-name" className="sr-only">
+                  Scenario Name
+                </label>
                 <input
+                  id="sim-scenario-name"
                   type="text"
                   value={scenarioName}
                   onChange={(e) => setScenarioName(e.target.value)}
                   placeholder="Scenario name (e.g., Dec Leave Coverage Option A)"
-                  className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] placeholder-[#606776]"
+                  className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA] placeholder-[#848C9B]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
@@ -1112,13 +1193,13 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-                    <th className="px-4 py-3 font-medium">Scenario</th>
-                    <th className="px-4 py-3 font-medium text-right">Planned Hours</th>
-                    <th className="px-4 py-3 font-medium text-right">Avg / Peak Util</th>
-                    <th className="px-4 py-3 font-medium text-right">Overloaded</th>
-                    <th className="px-4 py-3 font-medium text-right">Affected Tasks</th>
-                    <th className="px-4 py-3 font-medium text-right">Dep. Impacts</th>
-                    <th className="px-4 py-3 font-medium text-right">Conflicts / Slip</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Scenario</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Planned Hours</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Avg / Peak Util</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Overloaded</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Affected Tasks</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Dep. Impacts</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Conflicts / Slip</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#2A3040]/60">
@@ -1191,10 +1272,11 @@ export const WhatIfSimulator: React.FC<WhatIfSimulatorProps> = ({
               </div>
               <button
                 type="button"
+                aria-label="Close confirmation dialog"
                 onClick={() => setApplyModalScenario(null)}
                 className="rounded p-1 text-[#949BA8] hover:text-[#E2E2EA]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 

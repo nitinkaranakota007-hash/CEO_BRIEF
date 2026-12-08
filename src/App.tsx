@@ -55,6 +55,7 @@ export default function App() {
   });
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [loadingOverview, setLoadingOverview] = useState(false);
+  const [bootingAuth, setBootingAuth] = useState(true);
 
   const refreshAuthStatus = useCallback(async () => {
     try {
@@ -78,12 +79,40 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     setOnUnauthorized(() => {
       setAuthStatus((prev) => ({ ...prev, authenticated: false, user: null }));
       setOverview(null);
       setActiveTab('ceo-brief');
     });
-    refreshAuthStatus();
+
+    (async () => {
+      try {
+        const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/demo-login', {
+          method: 'POST',
+        });
+        if (!active) return;
+        setAuthToken(res.token);
+        setAuthStatus({
+          authenticated: true,
+          user: res.user,
+          needsBootstrap: false,
+          hasEnvPasscode: false,
+        });
+      } catch {
+        if (active) {
+          await refreshAuthStatus();
+        }
+      } finally {
+        if (active) {
+          setBootingAuth(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, [refreshAuthStatus]);
 
   useEffect(() => {
@@ -120,6 +149,19 @@ export default function App() {
   const user = authStatus.user;
 
   const renderMainContent = () => {
+    if (bootingAuth && !user) {
+      return (
+        <div className="space-y-6" aria-busy="true" aria-label="Loading CEO Command Centre">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-24 animate-pulse rounded-lg border border-[#2A3040] bg-[#181B24]" />
+            ))}
+          </div>
+          <div className="h-80 animate-pulse rounded-lg border border-[#2A3040] bg-[#181B24]" />
+        </div>
+      );
+    }
+
     if (!user) {
       return (
         <div className="mx-auto max-w-lg rounded-lg border border-[#2A3040] bg-[#181B24] p-6 sm:p-8 mt-6">
@@ -128,10 +170,10 @@ export default function App() {
               Executive Operations Gate · {currentNav.label}
             </p>
             <h1 className="text-xl font-semibold text-[#E2E2EA]">
-              Demo Login — Naiku CEO Command Centre
+              Sign In — Naiku CEO Command Centre
             </h1>
             <p className="mt-1 text-sm text-[#949BA8]">
-              Use the pre-filled demo CEO credentials below or click Auto-Login to unlock the CEO Daily Brief and all executive modules immediately.
+              Click Auto-Login as CEO for immediate full access or sign in with a provisioned RBAC account.
             </p>
           </div>
           <DemoLoginCard
@@ -191,6 +233,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#111319] text-[#E2E2EA] flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#ADC6FF] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#081B3A]"
+      >
+        Skip to main content
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#2A3040] bg-[#141720]">
         <div className="flex h-16 items-center border-b border-[#2A3040] px-6">
@@ -201,7 +249,7 @@ export default function App() {
 
         <nav className="flex-1 space-y-1 p-4 overflow-y-auto" aria-label="Workspace Navigation">
           <p className="px-3 pb-1.5 text-xs font-medium text-[#949BA8]">
-            Executive Operations {user ? '· Unlocked' : '· Demo Login'}
+            Executive Operations {user || bootingAuth ? '· Unlocked' : '· Sign In'}
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -210,6 +258,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
                 className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
@@ -218,10 +267,10 @@ export default function App() {
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
                 </span>
-                {!user && <Lock className="h-3.5 w-3.5 shrink-0 opacity-60" />}
+                {!user && !bootingAuth && <Lock className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />}
               </button>
             );
           })}
@@ -239,10 +288,12 @@ export default function App() {
                 onClick={handleLogout}
                 className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#2A3040] px-3 py-1.5 text-xs font-medium text-[#E2E2EA] hover:border-[#ADC6FF] transition-colors"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Sign Out
               </button>
             </div>
+          ) : bootingAuth ? (
+            <div className="text-xs text-[#949BA8]">Signing in as CEO...</div>
           ) : (
             <button
               type="button"
@@ -276,7 +327,7 @@ export default function App() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">
+            <nav className="mt-4 flex-1 space-y-1 overflow-y-auto" aria-label="Mobile Workspace Navigation">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -284,6 +335,7 @@ export default function App() {
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => {
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
@@ -295,10 +347,10 @@ export default function App() {
                     }`}
                   >
                     <span className="flex items-center gap-3">
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                       {item.label}
                     </span>
-                    {!user && <Lock className="h-3.5 w-3.5 opacity-60" />}
+                    {!user && !bootingAuth && <Lock className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -316,8 +368,9 @@ export default function App() {
               onClick={() => setMobileMenuOpen(true)}
               className="rounded-md p-2 text-[#949BA8] hover:bg-[#181B24] hover:text-[#E2E2EA] lg:hidden"
               aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0 truncate">
               <span className="text-[#949BA8] hidden sm:inline">Naiku Technologies</span>
@@ -335,7 +388,7 @@ export default function App() {
               >
                 Sign Out ({user.role})
               </button>
-            ) : (
+            ) : bootingAuth ? null : (
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
@@ -347,7 +400,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-8 lg:py-8 max-w-[1400px] w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-8 lg:py-8 max-w-[1400px] w-full mx-auto focus:outline-none">
           {renderMainContent()}
         </main>
       </div>

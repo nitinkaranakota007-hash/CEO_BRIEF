@@ -113,7 +113,12 @@ export const WorkspaceAssistant: React.FC = () => {
 
         {/* Right: Interactive Conversation Thread */}
         <div className="lg:col-span-8 flex flex-col rounded-lg border border-[#2A3040] bg-[#181B24]">
-          <div className="min-h-[420px] max-h-[560px] overflow-y-auto p-6 space-y-5">
+          <div
+            role="log"
+            aria-live="polite"
+            aria-label="Workspace AI conversation"
+            className="min-h-[420px] max-h-[560px] overflow-y-auto p-6 space-y-5"
+          >
             {messages.length === 0 ? (
               <div className="flex h-80 flex-col items-center justify-center text-center">
                 <Bot className="h-9 w-9 text-[#ADC6FF] mb-3" />
@@ -181,7 +186,7 @@ export const WorkspaceAssistant: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mx-6 mb-3 rounded-md border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+            <div role="alert" className="mx-6 mb-3 rounded-md border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
@@ -193,19 +198,23 @@ export const WorkspaceAssistant: React.FC = () => {
             }}
             className="flex items-center gap-3 border-t border-[#2A3040] p-4"
           >
+            <label htmlFor="workspace-ai-input" className="sr-only">
+              Ask Workspace AI
+            </label>
             <input
+              id="workspace-ai-input"
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about overdue tasks, approvals, employee workload, or project risks..."
-              className="flex-1 rounded-md border border-[#2A3040] bg-[#111319] px-3.5 py-2.5 text-sm text-[#E2E2EA] placeholder-[#606776] focus:border-[#ADC6FF] focus:outline-none"
+              className="flex-1 rounded-md border border-[#2A3040] bg-[#111319] px-3.5 py-2.5 text-sm text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               className="inline-flex items-center gap-2 rounded-md bg-[#ADC6FF] px-4 py-2.5 text-sm font-semibold text-[#081B3A] hover:bg-[#C4D7FF] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" aria-hidden="true" />
               Ask AI
             </button>
           </form>

@@ -184,7 +184,11 @@ export const CeoDailyBrief: React.FC<CeoDailyBriefProps> = ({
       {/* Priority Queue & Sign-Off Table */}
       <div className="rounded-lg border border-[#2A3040] bg-[#181B24] p-5 space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-1 rounded-md bg-[#111319] p-1 border border-[#2A3040]">
+          <div
+            role="tablist"
+            aria-label="Filter priority deliverables"
+            className="flex flex-wrap items-center gap-1 rounded-md bg-[#111319] p-1 border border-[#2A3040]"
+          >
             {(
               [
                 ['priority', 'All Priority'],
@@ -196,6 +200,8 @@ export const CeoDailyBrief: React.FC<CeoDailyBriefProps> = ({
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={statusFilter === key}
                 onClick={() => setStatusFilter(key)}
                 className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === key
@@ -209,19 +215,20 @@ export const CeoDailyBrief: React.FC<CeoDailyBriefProps> = ({
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#949BA8]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#949BA8]" aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              aria-label="Filter tasks by ID, title, or owner"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter task ID, title, or owner..."
-              className="w-full rounded-md border border-[#2A3040] bg-[#111319] pl-9 pr-3 py-2 text-xs text-[#E2E2EA] placeholder-[#606776] focus:border-[#ADC6FF] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3040] bg-[#111319] pl-9 pr-3 py-2 text-xs text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
             />
           </div>
         </div>
 
         {feedback && (
-          <div className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <div role="alert" className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
             {feedback}
           </div>
         )}
@@ -235,12 +242,12 @@ export const CeoDailyBrief: React.FC<CeoDailyBriefProps> = ({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-                  <th className="py-2.5 pr-3 font-medium">ID</th>
-                  <th className="py-2.5 pr-3 font-medium">Deliverable & Risk</th>
-                  <th className="py-2.5 pr-3 font-medium">Owner</th>
-                  <th className="py-2.5 pr-3 font-medium">State</th>
-                  <th className="py-2.5 pr-3 font-medium text-right">Due / Est.</th>
-                  <th className="py-2.5 pl-3 font-medium text-right">Action</th>
+                  <th scope="col" className="py-2.5 pr-3 font-medium">ID</th>
+                  <th scope="col" className="py-2.5 pr-3 font-medium">Deliverable & Risk</th>
+                  <th scope="col" className="py-2.5 pr-3 font-medium">Owner</th>
+                  <th scope="col" className="py-2.5 pr-3 font-medium">State</th>
+                  <th scope="col" className="py-2.5 pr-3 font-medium text-right">Due / Est.</th>
+                  <th scope="col" className="py-2.5 pl-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#2A3040]/60">
@@ -319,12 +326,13 @@ export const CeoDailyBrief: React.FC<CeoDailyBriefProps> = ({
                           <button
                             type="button"
                             disabled={busyTaskId === task.id}
+                            aria-label={`Reject ${task.id}`}
                             onClick={() =>
                               handleTaskAction(task.id, { approval_status: 'rejected' })
                             }
                             className="inline-flex items-center gap-1 rounded bg-red-500/15 px-2 py-1 text-xs font-medium text-red-300 hover:bg-red-500/25 transition-colors"
                           >
-                            <X className="h-3 w-3" />
+                            <X className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </div>
                       ) : task.status === 'overdue' && canMutate ? (

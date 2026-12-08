@@ -120,6 +120,7 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
           </h1>
         </div>
         <select
+          aria-label="Filter employees by department"
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
           className="rounded-md border border-[#2A3040] bg-[#181B24] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -134,7 +135,11 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
       </div>
 
       {statusMessage && (
-        <div className="rounded-md border border-[#ADC6FF]/40 bg-[#ADC6FF]/10 px-4 py-2.5 text-xs text-[#ADC6FF]">
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-md border border-[#ADC6FF]/40 bg-[#ADC6FF]/10 px-4 py-2.5 text-xs text-[#ADC6FF]"
+        >
           {statusMessage}
         </div>
       )}
@@ -144,11 +149,11 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[#2A3040] text-xs text-[#949BA8]">
-              <th className="px-4 py-3 font-medium">Employee</th>
-              <th className="px-4 py-3 font-medium">Department</th>
-              <th className="px-4 py-3 font-medium">Workload Utilization</th>
-              <th className="px-4 py-3 font-medium">Availability</th>
-              <th className="px-4 py-3 font-medium">Coverage Delegate</th>
+              <th scope="col" className="px-4 py-3 font-medium">Employee</th>
+              <th scope="col" className="px-4 py-3 font-medium">Department</th>
+              <th scope="col" className="px-4 py-3 font-medium">Workload Utilization</th>
+              <th scope="col" className="px-4 py-3 font-medium">Availability</th>
+              <th scope="col" className="px-4 py-3 font-medium">Coverage Delegate</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#2A3040]/60">
@@ -196,6 +201,8 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
                     <button
                       type="button"
                       disabled={busyEmpId === emp.id}
+                      aria-pressed={emp.availability === 'out-of-office'}
+                      aria-label={`Toggle availability for ${emp.name} (currently ${emp.availability})`}
                       onClick={() =>
                         updateAvailability(emp.id, {
                           availability:
@@ -218,6 +225,7 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
                   {emp.availability === 'out-of-office' && canManageOps ? (
                     <div className="flex items-center gap-2">
                       <select
+                        aria-label={`Coverage delegate for ${emp.name}`}
                         value={emp.delegate_id || ''}
                         disabled={busyEmpId === emp.id}
                         onChange={(e) =>
@@ -276,28 +284,37 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
                 </h2>
               </div>
               {rbacError && (
-                <div className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                <div role="alert" className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
                   {rbacError}
                 </div>
               )}
-              <input
-                type="text"
-                required
-                placeholder="Full Name (e.g., Vikram Malhotra)"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
-              />
-              <input
-                type="email"
-                required
-                placeholder="Email (e.g., vikram.malhotra@naikutech.in)"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
-              />
+              <div>
+                <label htmlFor="rbac-new-name" className="sr-only">Full Name</label>
+                <input
+                  id="rbac-new-name"
+                  type="text"
+                  required
+                  placeholder="Full Name (e.g., Vikram Malhotra)"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
+                />
+              </div>
+              <div>
+                <label htmlFor="rbac-new-email" className="sr-only">Corporate Email</label>
+                <input
+                  id="rbac-new-email"
+                  type="email"
+                  required
+                  placeholder="Email (e.g., vikram.malhotra@naikutech.in)"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
+                />
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <select
+                  aria-label="Account Role"
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as UserRole)}
                   className="rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
@@ -307,21 +324,26 @@ export const TeamAndAccess: React.FC<TeamAndAccessProps> = ({ user, workloads, o
                 </select>
                 <input
                   type="text"
+                  aria-label="Department"
                   value={newDepartment}
                   onChange={(e) => setNewDepartment(e.target.value)}
                   placeholder="Department"
                   className="rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
                 />
               </div>
-              <input
-                type="password"
-                required
-                minLength={8}
-                placeholder="Temporary Password (min 8 chars)"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
-              />
+              <div>
+                <label htmlFor="rbac-new-password" className="sr-only">Temporary Password</label>
+                <input
+                  id="rbac-new-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Temporary Password (min 8 chars)"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-xs text-[#E2E2EA]"
+                />
+              </div>
               <button
                 type="submit"
                 className="w-full rounded-md bg-[#ADC6FF] px-4 py-2 text-xs font-semibold text-[#081B3A] hover:bg-[#C4D7FF]"

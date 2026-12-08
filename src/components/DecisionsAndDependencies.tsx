@@ -111,7 +111,7 @@ export const ExecutiveDecisionRegister: React.FC<DecisionsViewProps> = ({
       </div>
 
       {error && (
-        <div className="rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
           {error}
         </div>
       )}
@@ -124,19 +124,21 @@ export const ExecutiveDecisionRegister: React.FC<DecisionsViewProps> = ({
           <h2 className="text-sm font-semibold text-[#E2E2EA]">New Executive Decision</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs text-[#949BA8] mb-1">Decision Title</label>
+              <label htmlFor="dec-title" className="block text-xs text-[#949BA8] mb-1">Decision Title</label>
               <input
+                id="dec-title"
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Authorize Q1 Multi-Region Failover Budget"
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-sm text-[#E2E2EA] focus:border-[#ADC6FF] focus:outline-none"
+                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-sm text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#949BA8] mb-1">Initiative</label>
+              <label htmlFor="dec-project" className="block text-xs text-[#949BA8] mb-1">Initiative</label>
               <select
+                id="dec-project"
                 value={project}
                 onChange={(e) => setProject(e.target.value)}
                 className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-sm text-[#E2E2EA] focus:border-[#ADC6FF] focus:outline-none"
@@ -151,8 +153,9 @@ export const ExecutiveDecisionRegister: React.FC<DecisionsViewProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs text-[#949BA8] mb-1">Category</label>
+              <label htmlFor="dec-category" className="block text-xs text-[#949BA8] mb-1">Category</label>
               <input
+                id="dec-category"
                 type="text"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -160,25 +163,27 @@ export const ExecutiveDecisionRegister: React.FC<DecisionsViewProps> = ({
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs text-[#949BA8] mb-1">Financial / Strategic Impact</label>
+              <label htmlFor="dec-impact" className="block text-xs text-[#949BA8] mb-1">Financial / Strategic Impact</label>
               <input
+                id="dec-impact"
                 type="text"
                 value={financialImpact}
                 onChange={(e) => setFinancialImpact(e.target.value)}
                 placeholder="e.g., $45,000 Q1 OpEx · Unblocks enterprise SLA"
-                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-sm text-[#E2E2EA] focus:border-[#ADC6FF] focus:outline-none"
+                className="w-full rounded-md border border-[#2A3040] bg-[#111319] px-3 py-2 text-sm text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs text-[#949BA8] mb-1">Executive Rationale</label>
+            <label htmlFor="dec-rationale" className="block text-xs text-[#949BA8] mb-1">Executive Rationale</label>
             <textarea
+              id="dec-rationale"
               required
               rows={3}
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
               placeholder="Summarize options evaluated, downstream impact, and recommended stance..."
-              className="w-full rounded-md border border-[#2A3040] bg-[#111319] p-3 text-sm text-[#E2E2EA] focus:border-[#ADC6FF] focus:outline-none"
+              className="w-full rounded-md border border-[#2A3040] bg-[#111319] p-3 text-sm text-[#E2E2EA] placeholder-[#848C9B] focus:border-[#ADC6FF] focus:outline-none"
             />
           </div>
           <div className="flex justify-end">
@@ -193,11 +198,17 @@ export const ExecutiveDecisionRegister: React.FC<DecisionsViewProps> = ({
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit">
+      <div
+        role="tablist"
+        aria-label="Filter decisions by status"
+        className="flex flex-wrap items-center gap-1 rounded-md border border-[#2A3040] bg-[#181B24] p-1 w-fit"
+      >
         {(['all', 'pending', 'approved', 'deferred', 'rejected'] as const).map((status) => (
           <button
             key={status}
             type="button"
+            role="tab"
+            aria-selected={filter === status}
             onClick={() => setFilter(status)}
             className={`rounded px-3 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
               filter === status

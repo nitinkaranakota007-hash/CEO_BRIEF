@@ -47,11 +47,13 @@ export function createSession(userId: string): string {
   const rawToken = crypto.randomBytes(32).toString('hex');
   const tokenHash = hashToken(rawToken);
   const now = new Date();
+  const nowIso = now.toISOString();
   const expiresAt = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 7).toISOString();
+  db.prepare(`DELETE FROM sessions WHERE expires_at <= ?`).run(nowIso);
   db.prepare(
     `INSERT INTO sessions (token_hash, user_id, expires_at, created_at)
      VALUES (?, ?, ?, ?)`
-  ).run(tokenHash, userId, expiresAt, now.toISOString());
+  ).run(tokenHash, userId, expiresAt, nowIso);
   return rawToken;
 }
 

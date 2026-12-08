@@ -94,7 +94,10 @@ cp .env.example .env
 # 3. Start full-stack Express + Vite server on port 3000
 npm run dev
 
-# 4. Type-check and build for production
+# 4. Run automated unit and API integration tests (isolated temp SQLite DB)
+npm test
+
+# 5. Type-check and build for production
 npm run lint
 npm run build
 ```
