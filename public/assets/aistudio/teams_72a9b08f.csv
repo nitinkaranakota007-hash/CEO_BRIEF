@@ -1,0 +1,41 @@
+id,name,role,department,capacity,email
+EMP-001,Aarav Sharma,Chief Executive Officer,Operations & Finance,40,aarav.sharma@naikutech.in
+EMP-002,Vikram Malhotra,VP Engineering,Engineering,40,vikram.malhotra@naikutech.in
+EMP-003,Rohan Deshmukh,Staff Backend Engineer,Engineering,40,rohan.deshmukh@naikutech.in
+EMP-004,Neha Kulkarni,Senior Backend Engineer,Engineering,40,neha.kulkarni@naikutech.in
+EMP-005,Amit Joshi,Backend Engineer,Engineering,40,amit.joshi@naikutech.in
+EMP-006,Pooja Patil,Backend Engineer,Engineering,40,pooja.patil@naikutech.in
+EMP-007,Sameer Joshi,Staff Frontend Engineer,Engineering,40,sameer.joshi@naikutech.in
+EMP-008,Sneha Joshi,Senior Frontend Engineer,Engineering,40,sneha.joshi@naikutech.in
+EMP-009,Rahul Verma,Frontend Engineer,Engineering,40,rahul.verma@naikutech.in
+EMP-010,Tanvi Joshi,Staff DevOps Engineer,Engineering,40,tanvi.joshi@naikutech.in
+EMP-011,Kiran Rao,DevOps Engineer,Engineering,40,kiran.rao@naikutech.in
+EMP-012,Dr. Aditi Sen,AI/ML Research Lead,Engineering,40,aditi.sen@naikutech.in
+EMP-013,Vivek Iyer,AI/ML Engineer,Engineering,40,vivek.iyer@naikutech.in
+EMP-014,Ananya Roy,VP Product & Strategy,Product & Project,40,ananya.roy@naikutech.in
+EMP-015,Siddharth Rao,Senior Product Manager,Product & Project,40,siddharth.rao@naikutech.in
+EMP-016,Meera Joshi,Product Manager,Product & Project,40,meera.joshi@naikutech.in
+EMP-017,Nikhil Nair,Product Owner,Product & Project,40,nikhil.nair@naikutech.in
+EMP-018,Priya Sharma,Agile Program Manager,Product & Project,40,priya.sharma@naikutech.in
+EMP-019,Varun Menon,Scrum Master,Product & Project,40,varun.menon@naikutech.in
+EMP-020,Tanya Sengupta,Head of Design,Design & UX,40,tanya.sengupta@naikutech.in
+EMP-021,Kabir Mehta,Senior UX Designer,Design & UX,40,kabir.mehta@naikutech.in
+EMP-022,Ritu Sen,UI Designer,Design & UX,40,ritu.sen@naikutech.in
+EMP-023,Kunal Kapoor,UX Researcher,Design & UX,40,kunal.kapoor@naikutech.in
+EMP-024,Manish Gupta,QA Director,Quality Assurance,40,manish.gupta@naikutech.in
+EMP-025,Swati Deshmukh,Senior QA Engineer,Quality Assurance,40,swati.deshmukh@naikutech.in
+EMP-026,Deepak Kulkarni,Automation QA Lead,Quality Assurance,40,deepak.kulkarni@naikutech.in
+EMP-027,Divya Nair,QA Engineer,Quality Assurance,40,divya.nair@naikutech.in
+EMP-028,Rajesh Iyer,Performance QA Engineer,Quality Assurance,40,rajesh.iyer@naikutech.in
+EMP-029,Rakesh Verma,VP Sales & Growth,Sales & Marketing,40,rakesh.verma@naikutech.in
+EMP-030,Pooja Shah,Enterprise Account Executive,Sales & Marketing,40,pooja.shah@naikutech.in
+EMP-031,Natasha Roy,Growth Marketing Manager,Sales & Marketing,40,natasha.roy@naikutech.in
+EMP-032,Arjun Mehta,Content Strategist,Sales & Marketing,40,arjun.mehta@naikutech.in
+EMP-033,Smita Joshi,Digital Marketing Specialist,Sales & Marketing,40,smita.joshi@naikutech.in
+EMP-034,Karan Patel,Sales Development Rep,Sales & Marketing,40,karan.patel@naikutech.in
+EMP-035,Rajiv Subramanian,Chief Financial Officer,Operations & Finance,40,rajiv.subramanian@naikutech.in
+EMP-036,Sunita Rao,Senior Controller,Operations & Finance,40,sunita.rao@naikutech.in
+EMP-037,Meenakshi Iyer,HR Director,Operations & Finance,40,meenakshi.iyer@naikutech.in
+EMP-038,Alok Verma,Talent Acquisition Lead,Operations & Finance,40,alok.verma@naikutech.in
+EMP-039,Sandeep Patil,IT Infrastructure Admin,Operations & Finance,40,sandeep.patil@naikutech.in
+EMP-040,Deepa Menon,Legal & Compliance Counsel,Operations & Finance,40,deepa.menon@naikutech.in

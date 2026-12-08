@@ -1,0 +1,6 @@
+{
+  "name": "CEO Daily Brief",
+  "description": "Executive operations command brief for tracking daily priority actions, approvals waiting, overdue risks, team workload utilization, and absence coverage reassignments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

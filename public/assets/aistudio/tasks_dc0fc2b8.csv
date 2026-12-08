@@ -1,0 +1,121 @@
+id,title,owner,due,hours,status,risk,approval,approval_impact,priority
+TSK-001,Orion LLM embedding pipeline optimization,Dr. Aditi Sen,Dec 05,16,overdue,3d overdue · Latency spike in production,true,GPU cluster budget ($65k),1
+TSK-002,Orion vector indexing shard failure root cause,Rohan Deshmukh,Dec 06,14,overdue,2d overdue · Blocks search accuracy,false,,2
+TSK-003,Orion retrieval context truncation bugfix,Vivek Iyer,Dec 08,12,at-risk,Due soon · High memory usage,false,,3
+TSK-004,Orion multi-tenant caching layer setup,Amit Joshi,Dec 12,10,on-track,,false,,4
+TSK-005,Orion analytics ingestion worker scaling,Pooja Patil,Dec 14,8,on-track,,false,,5
+TSK-006,Orion prompt safety guardrails test suite,Dr. Aditi Sen,Dec 15,10,on-track,,false,,6
+TSK-007,Orion API gateway rate limiting rules,Tanvi Joshi,Dec 16,12,on-track,,false,,7
+TSK-008,Orion tenant usage metrics exporter,Kiran Rao,Dec 18,14,on-track,,false,,8
+TSK-009,Orion model telemetry visualization dashboard,Sameer Joshi,Dec 20,16,on-track,,false,,9
+TSK-010,Orion end-to-end load testing report,Swati Deshmukh,Dec 22,18,on-track,,false,,10
+TSK-011,Orion client SDK documentation update,Ananya Roy,Dec 24,8,on-track,,false,,11
+TSK-012,Orion staging environment security sign-off,Manish Gupta,Dec 26,10,on-track,Pending security review,true,Enterprise compliance sign-off,12
+TSK-013,Nova CRM data migration pipeline mapping,Sunita Rao,Dec 04,20,overdue,4d overdue · Schema mismatch with legacy,true,Client billing database sync,13
+TSK-014,Nova contact deduplication matching algorithm,Siddharth Rao,Dec 06,16,overdue,2d overdue · High false positives,false,,14
+TSK-015,Nova pipeline stage transition automation,Meera Joshi,Dec 09,12,at-risk,Depends on deduplication fix,false,,15
+TSK-016,Nova sales dashboard performance profiling,Sneha Joshi,Dec 11,10,on-track,,false,,16
+TSK-017,Nova email campaign integration webhook,Rahul Verma,Dec 13,14,on-track,,false,,17
+TSK-018,Nova role-based access control audit,Deepa Menon,Dec 15,8,on-track,,false,,18
+TSK-019,Nova customer health score computation engine,Nikhil Nair,Dec 17,16,on-track,,false,,19
+TSK-020,Nova bulk CSV export memory optimization,Neha Kulkarni,Dec 19,12,on-track,,false,,20
+TSK-021,Nova mobile web responsive layout polish,Ritu Sen,Dec 21,10,on-track,,false,,21
+TSK-022,Nova automated regression test harness,Deepak Kulkarni,Dec 23,14,on-track,,false,,22
+TSK-023,Nova customer success onboarding training,Pooja Shah,Dec 25,12,on-track,,false,,23
+TSK-024,Nova go-live readiness sign-off,Rakesh Verma,Dec 28,8,on-track,,true,Commercial launch approval,24
+TSK-025,Atlas AWS VPC peering routing configuration,Sandeep Patil,Dec 05,18,overdue,3d overdue · Subnet overlap detected,false,,25
+TSK-026,Atlas Kubernetes cluster node group autoscaling,Tanvi Joshi,Dec 07,16,overdue,1d overdue · Terraform state lock error,false,,26
+TSK-027,Atlas RDS PostgreSQL cross-region replica setup,Rohan Deshmukh,Dec 10,20,at-risk,Prerequisite to migration cutoff,false,,27
+TSK-028,Atlas S3 bucket encryption policy hardening,Kiran Rao,Dec 12,10,on-track,,false,,28
+TSK-029,Atlas secret manager IAM role least privilege audit,Deepa Menon,Dec 14,12,on-track,,false,,29
+TSK-030,Atlas CloudWatch alarm threshold tuning,Kiran Rao,Dec 16,8,on-track,,false,,30
+TSK-031,Atlas disaster recovery failover runbook drafting,Vikram Malhotra,Dec 18,16,on-track,,false,,31
+TSK-032,Atlas CI/CD pipeline artifact repository migration,Tanvi Joshi,Dec 20,14,on-track,,false,,32
+TSK-033,Atlas cost allocation tagging compliance report,Sunita Rao,Dec 22,10,on-track,,false,,33
+TSK-034,Atlas penetration testing remediation checklist,Manish Gupta,Dec 24,18,on-track,,true,Security compliance clearance,34
+TSK-035,Atlas production DNS cutover scheduling,Vikram Malhotra,Dec 27,8,on-track,,false,,35
+TSK-036,Atlas post-migration telemetry validation,Rajesh Iyer,Dec 29,10,on-track,,false,,36
+TSK-037,Pulse React Native navigation state restoration,Rahul Verma,Dec 06,14,overdue,2d overdue · Crash on app resume,false,,37
+TSK-038,Pulse push notification token registration retry,Sneha Joshi,Dec 07,12,overdue,1d overdue · APNS certificate expiration,false,,38
+TSK-039,Pulse offline sync queue conflict resolution,Sameer Joshi,Dec 10,18,at-risk,Complex data merging logic,false,,39
+TSK-040,Pulse biometric authentication fallback flow,Kabir Mehta,Dec 13,10,on-track,,false,,40
+TSK-041,Pulse biometric SDK integration testing,Divya Nair,Dec 15,12,on-track,,false,,41
+TSK-042,Pulse analytics event tracking wrapper,Natasha Roy,Dec 17,8,on-track,,false,,42
+TSK-043,Pulse deep linking URL scheme handler,Rahul Verma,Dec 19,10,on-track,,false,,43
+TSK-044,Pulse battery consumption profiling report,Rajesh Iyer,Dec 21,14,on-track,,false,,44
+TSK-045,Pulse App Store compliance screenshot assets,Tanya Sengupta,Dec 23,8,on-track,,false,,45
+TSK-046,Pulse beta test flight distribution release,Priya Sharma,Dec 24,6,on-track,,false,,46
+TSK-047,Pulse localization strings review (Hindi/Marathi),Arjun Mehta,Dec 26,12,on-track,,false,,47
+TSK-048,Pulse App Store submission sign-off,Ananya Roy,Dec 29,8,on-track,,true,Store launch approval,48
+TSK-049,Nexus HR payroll calculation tax slab update,Sunita Rao,Dec 05,22,overdue,3d overdue · Statutory tax rule revision,true,Payroll compliance certification,49
+TSK-050,Nexus employee benefits enrollment portal bugfix,Nikhil Nair,Dec 07,14,overdue,1d overdue · Validation error on dependents,false,,50
+TSK-051,Nexus leave management approval workflow update,Meera Joshi,Dec 11,12,at-risk,Waiting stakeholder feedback,false,,51
+TSK-052,Nexus candidate applicant tracking system sync,Alok Verma,Dec 13,16,on-track,,false,,52
+TSK-053,Nexus background check integration webhook,Meenakshi Iyer,Dec 15,10,on-track,,false,,53
+TSK-054,Nexus performance appraisal rating distribution report,Meenakshi Iyer,Dec 18,14,on-track,,false,,54
+TSK-055,Nexus employee directory search indexing speedup,Neha Kulkarni,Dec 20,12,on-track,,false,,55
+TSK-056,Nexus mobile accessibility contrast audit,Kunal Kapoor,Dec 22,10,on-track,,false,,56
+TSK-057,Nexus automated compliance audit log export,Sandeep Patil,Dec 24,14,on-track,,false,,57
+TSK-058,Nexus internal security training completion tracker,Deepa Menon,Dec 26,8,on-track,,false,,58
+TSK-059,Nexus manager self-service dashboard redesign,Tanya Sengupta,Dec 28,16,on-track,,false,,59
+TSK-060,Nexus annual HR system readiness sign-off,Meenakshi Iyer,Dec 30,6,on-track,,true,HR policy endorsement,60
+TSK-061,Vision design system token migration for dark mode,Kabir Mehta,Dec 06,16,overdue,2d overdue · Component token mismatch,false,,61
+TSK-062,Vision accessibility (WCAG 2.1 AA) color contrast fix,Kunal Kapoor,Dec 08,12,overdue,1d overdue · Low contrast on alerts,false,,62
+TSK-063,Vision interactive prototype animation polish,Ritu Sen,Dec 11,14,at-risk,Requires design review sign-off,false,,63
+TSK-064,Vision typography scale standardization guidelines,Tanya Sengupta,Dec 14,10,on-track,,false,,64
+TSK-065,Vision icon library SVG optimization and sprites,Kabir Mehta,Dec 16,8,on-track,,false,,65
+TSK-066,Vision component documentation in Storybook,Sameer Joshi,Dec 18,16,on-track,,false,,66
+TSK-067,Vision mobile viewport responsive padding audit,Ritu Sen,Dec 20,10,on-track,,false,,67
+TSK-068,Vision user testing feedback synthesis report,Kunal Kapoor,Dec 22,12,on-track,,false,,68
+TSK-069,Vision marketing landing page asset handoff,Natasha Roy,Dec 24,8,on-track,,false,,69
+TSK-070,Vision brand guidelines PDF booklet layout,Arjun Mehta,Dec 26,14,on-track,,false,,70
+TSK-071,Vision cross-browser rendering bug sweep,Sneha Joshi,Dec 28,12,on-track,,false,,71
+TSK-072,Vision design system v2 release sign-off,Tanya Sengupta,Dec 30,6,on-track,,true,Design system governance approval,72
+TSK-073,Sentinel vulnerability scanner false positive tuning,Manish Gupta,Dec 05,18,overdue,3d overdue · High volume of noise alerts,true,Security audit clearance,73
+TSK-074,Sentinel IAM policy wildcard permission remediation,Deepa Menon,Dec 07,16,overdue,1d overdue · Audit finding pending fix,false,,74
+TSK-075,Sentinel container image vulnerability patching,Tanvi Joshi,Dec 10,14,at-risk,Base image CVE dependency,false,,75
+TSK-076,Sentinel WAF SQL injection rule update,Rohan Deshmukh,Dec 12,10,on-track,,false,,76
+TSK-077,Sentinel security incident response playbook update,Vikram Malhotra,Dec 14,12,on-track,,false,,77
+TSK-078,Sentinel SIEM log ingestion retention policy review,Sandeep Patil,Dec 16,10,on-track,,false,,78
+TSK-079,Sentinel third-party vendor risk assessment audit,Sunita Rao,Dec 18,16,on-track,,false,,79
+TSK-080,Sentinel automated secrets scanning in CI/CD pipeline,Kiran Rao,Dec 20,12,on-track,,false,,80
+TSK-081,Sentinel employee phishing simulation drill execution,Meenakshi Iyer,Dec 22,8,on-track,,false,,81
+TSK-082,Sentinel disaster recovery tabletop exercise,Vikram Malhotra,Dec 24,14,on-track,,false,,82
+TSK-083,Sentinel annual SOC2 compliance evidence collection,Manish Gupta,Dec 27,20,on-track,,true,SOC2 attestation report sign-off,83
+TSK-084,Sentinel executive security briefing preparation,Aarav Sharma,Dec 30,6,on-track,,false,,84
+TSK-085,Mercury automated regression test script refactoring,Deepak Kulkarni,Dec 06,16,overdue,2d overdue · Flaky Selenium locators,false,,85
+TSK-086,Mercury API integration test harness coverage expansion,Rajesh Iyer,Dec 08,14,overdue,1d overdue · Missing test mocks,false,,86
+TSK-087,Mercury performance load test scenario execution,Swati Deshmukh,Dec 11,18,at-risk,Test environment resource contention,false,,87
+TSK-088,Mercury CI/CD test execution speed optimization,Tanvi Joshi,Dec 13,12,on-track,,false,,88
+TSK-089,Mercury test data masking and compliance utility,Divya Nair,Dec 15,10,on-track,,false,,89
+TSK-090,Mercury visual regression testing tool integration,Deepak Kulkarni,Dec 17,14,on-track,,false,,90
+TSK-091,Mercury bug triage workflow automation webhook,Meera Joshi,Dec 19,8,on-track,,false,,91
+TSK-092,Mercury QA metrics dashboard and reporting widget,Rajesh Iyer,Dec 21,12,on-track,,false,,92
+TSK-093,Mercury mobile test automation framework setup,Swati Deshmukh,Dec 23,16,on-track,,false,,93
+TSK-094,Mercury security vulnerability test integration,Manish Gupta,Dec 25,10,on-track,,false,,94
+TSK-095,Mercury release candidate validation checklist,Divya Nair,Dec 28,8,on-track,,false,,95
+TSK-096,Mercury test automation framework v3 sign-off,Manish Gupta,Dec 30,6,on-track,,true,QA standard approval,96
+TSK-097,Horizon marketing website SEO structured data audit,Natasha Roy,Dec 05,14,overdue,3d overdue · Core Web Vitals degradation,false,,97
+TSK-098,Horizon Q1 paid acquisition campaign budget modeling,Rakesh Verma,Dec 07,12,overdue,1d overdue · ROI targets pending finance review,true,Q1 Marketing budget approval,98
+TSK-099,Horizon customer case study video editing and captions,Arjun Mehta,Dec 10,16,at-risk,Voiceover translation pending,false,,99
+TSK-100,Horizon enterprise landing page conversion rate optimization,Smita Joshi,Dec 12,10,on-track,,false,,100
+TSK-101,Horizon email nurture sequence copywriting and design,Natasha Roy,Dec 14,12,on-track,,false,,101
+TSK-102,Horizon social media thought leadership calendar,Arjun Mehta,Dec 16,8,on-track,,false,,102
+TSK-103,Horizon webinar registration page and streaming setup,Smita Joshi,Dec 18,14,on-track,,false,,103
+TSK-104,Horizon outbound sales lead enrichment workflow,Karan Patel,Dec 20,10,on-track,,false,,104
+TSK-105,Horizon analytics attribution tracking configuration,Natasha Roy,Dec 22,12,on-track,,false,,105
+TSK-106,Horizon press release drafting for product launch,Arjun Mehta,Dec 24,8,on-track,,false,,106
+TSK-107,Horizon brand partnership deck finalization,Pooja Shah,Dec 27,10,on-track,,false,,107
+TSK-108,Horizon marketing campaign launch sign-off,Rakesh Verma,Dec 30,6,on-track,,true,Go-to-market campaign approval,108
+TSK-109,Zenith test framework unit test runner parallelization,Rajesh Iyer,Dec 06,16,overdue,2d overdue · Test suite timeout in CI,false,,109
+TSK-110,Zenith code coverage threshold enforcement hook,Swati Deshmukh,Dec 08,12,overdue,1d overdue · Failing PR checks on main branch,false,,110
+TSK-111,Zenith flakey test quarantine and reporting tool,Deepak Kulkarni,Dec 11,14,at-risk,Requires developer tooling update,false,,111
+TSK-112,Zenith benchmark performance profiling script,Divya Nair,Dec 13,10,on-track,,false,,112
+TSK-113,Zenith test report aggregation service containerization,Kiran Rao,Dec 15,12,on-track,,false,,113
+TSK-114,Zenith mutation testing analysis tool integration,Rajesh Iyer,Dec 17,16,on-track,,false,,114
+TSK-115,Zenith developer documentation and onboarding guide,Swati Deshmukh,Dec 19,8,on-track,,false,,115
+TSK-116,Zenith automated bug ticket creation integration,Meera Joshi,Dec 21,10,on-track,,false,,116
+TSK-117,Zenith cross-platform compatibility test harness,Divya Nair,Dec 23,14,on-track,,false,,117
+TSK-118,Zenith security vulnerability scanning in test pipeline,Manish Gupta,Dec 25,10,on-track,,false,,118
+TSK-119,Zenith QA metrics telemetry dashboard widget,Sameer Joshi,Dec 27,12,on-track,,false,,119
+TSK-120,Zenith QA automation framework standard sign-off,Manish Gupta,Dec 30,6,on-track,,true,Engineering QA standard sign-off,120

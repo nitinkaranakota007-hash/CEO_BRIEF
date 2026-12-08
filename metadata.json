@@ -1,0 +1,6 @@
+{
+  "name": "Naiku Technologies CEO Command Centre",
+  "description": "Executive operations command centre and daily brief for Naiku Technologies featuring SQLite persistence, RBAC governance, decision register, dependency tracking, what-if simulator, workspace AI assistant, and public/private smart meeting intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
