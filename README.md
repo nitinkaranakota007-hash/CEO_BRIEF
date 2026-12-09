@@ -1,4 +1,4 @@
-# Naiku Technologies — CEO Command Centre
+— CEO Command Centre
 
 An executive operations, dependency intelligence, and simulation workspace built for startup and mid-market leadership teams to monitor cross-project execution, unblock critical paths, model operational changes safely, and turn unstructured transcripts or documents into structured decisions and tasks.
 
